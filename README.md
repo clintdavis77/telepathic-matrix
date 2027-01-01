@@ -1,8 +1,14 @@
-# Longevity Vaccine
+# Telepathic Matrix
 
-**Alpha Centauri, made for modern PCs. Get it at [longevitymods.com](https://longevitymods.com/).**
+**An unofficial fork of [Longevity Vaccine](https://github.com/BoltActionBalrog/longevity-vaccine) for *Sid Meier's Alpha Centauri: Alien Crossfire*, with a few extra changes for the late game.**
 
-Longevity Vaccine is a free mod for *Sid Meier's Alpha Centauri: Alien Crossfire*.
+Telepathic Matrix is an unofficial fork of [Longevity Vaccine](https://longevitymods.com/) by Longevity Mods. It includes everything Longevity Vaccine does and adds a few specific changes of its own. It is not the official Longevity Vaccine; for the original mod, downloads and support, go to [longevitymods.com](https://longevitymods.com/) or the [upstream repository](https://github.com/BoltActionBalrog/longevity-vaccine).
+
+To stay compatible with Longevity Vaccine and keep changes easy to backport, this fork keeps the upstream names for its files and UI (`LongevityMods`, "Longevity Preferences", the "SMACX Longevity" shortcut).
+
+## What you get
+
+Everything in Longevity Vaccine, including:
 
 - **The interface scales to your screen, up to 4K.** Every menu, popup and line of text fits your resolution and keeps the original look.
 - **Fixes the Windows 11 new-game freeze** and other crashes.
@@ -15,18 +21,20 @@ Longevity Vaccine is a free mod for *Sid Meier's Alpha Centauri: Alien Crossfire
 - **Self-updater** (optional)
 - **Multiplayer supported**
 
-See the [full changelog](work/CHANGELOG.md).
+Telepathic Matrix adds its own changes on top of those; see this repository's [releases](../../releases) and commit history for what is included.
+
+See the [Longevity Vaccine changelog](work/CHANGELOG.md) for the upstream changes.
 
 ## Install
 
 You need *Sid Meier's Alpha Centauri Planetary Pack* from GOG, on Windows 7+.
 
-1. Download the zip from [longevitymods.com](https://longevitymods.com/) or the [latest release](../../releases/latest).
+1. Download the zip from this repository's [latest release](../../releases/latest). For the original Longevity Vaccine, download from [longevitymods.com](https://longevitymods.com/).
 2. Extract the whole zip.
 3. Run `INSTALL.bat`.
 4. Play with `terranx_PRACX.exe` or the "SMACX Longevity" shortcut. The GOG Galaxy shortcut does NOT work.
 
-**Thinker Mod 5.6.2** is supported. Install into your Thinker folder and start `thinker.exe` as usual; the installer sets that folder up for you. It keeps your original `terranx.exe` and puts it back when you uninstall. No Thinker yet? Longevity's installer offers to install the right version for you, or you can get it from Thinker's own releases.
+**Thinker Mod 5.6.2** is supported. Install into your Thinker folder and start `thinker.exe` as usual; the installer sets that folder up for you. It keeps your original `terranx.exe` and puts it back when you uninstall. No Thinker yet? The installer offers to install the right version for you, or you can get it from Thinker's own releases.
 
 The installer can also install Thinker Mod 5.6.2 for you, update an older Thinker to it, or put back missing Thinker files. Your previous Thinker is kept in `LongevityMods\backups`, and files you changed are left alone. When you uninstall, it asks whether to remove the Thinker Mod it installed too.
 
@@ -38,13 +46,13 @@ Other mods and the base game without Alien Crossfire are not supported.
 
 ## Report a bug
 
-[Open an issue](../../issues). Say what you were doing, your resolution, and whether you use Thinker. Attach `uimod.log` from the game folder. For install or update problems, also attach the `LongevityMods\logs` folder.
+[Open an issue](../../issues) on this repository. Say what you were doing, your resolution, and whether you use Thinker. Attach `uimod.log` from the game folder. For install or update problems, also attach the `LongevityMods\logs` folder. Please report Telepathic Matrix problems here rather than to Longevity Mods.
 
 ---
 
 ## For developers
 
-This is the source the mod is built from. Each `v<version>` tag points at the exact source of that release. `SOURCE-MANIFEST.json` lists every file with its SHA-256.
+This is the source Telepathic Matrix is built from. It is a fork of [Longevity Vaccine](https://github.com/BoltActionBalrog/longevity-vaccine), so changes are kept separate from upstream code where possible so they can be backported upstream with a pull request. Each `v<version>` tag points at the exact source of that release. `SOURCE-MANIFEST.json` lists every file with its SHA-256.
 
 ### Layout
 
@@ -142,10 +150,12 @@ It writes to the game folder: the patched exe with a `.bak`, `uimod.dll`, the ff
 
 ### Contributing
 
-Issues and pull requests are welcome. Releases are built from a private tree, so a merged change reaches players in the next release. Please follow the scaling rules.
+Issues and pull requests are welcome. Use a branch per change and open a pull request against `main` in this repository. Keep fork-specific changes easy to separate from upstream code so they can be backported. Please follow the scaling rules.
+
+Releases of the original Longevity Vaccine are built from a private tree, so changes meant for the upstream mod should be opened as pull requests on the [upstream repository](https://github.com/BoltActionBalrog/longevity-vaccine).
 
 ## Licence
 
 Copyright (C) 2026 Longevity Mods. Free software under the GNU GPL, version 3 or later, with no warranty. See `LICENSE`. Third-party components are listed in `THIRD_PARTY.md`.
 
-Longevity Vaccine is not affiliated with Firaxis Games, 2K, Take-Two Interactive, Electronic Arts or GOG. You need a copy of the game. Thanks to the PRACX and Thinker projects.
+Telepathic Matrix is an unofficial fork of Longevity Vaccine. It is not affiliated with Longevity Mods, Firaxis Games, 2K, Take-Two Interactive, Electronic Arts or GOG. You need a copy of the game. Thanks to the PRACX and Thinker projects, and to Longevity Mods for Longevity Vaccine.

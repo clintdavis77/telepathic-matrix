@@ -11231,6 +11231,31 @@ def dw_button_rows(win_l: int, win_r: int, g: int) -> dict:
     return {"cell": cell, "channel": s3, "lower": lower, "upper": [apply, proto, retire_all, retire]}
 
 
+# ---- Design Workshop third special-ability slot (Biomachinery, TECH51) -------------------------------
+# Native half-open RECTs of the right column after Biomachinery (approved layout): Reactor / SP1 / SP2 /
+# SP3 stacked with 64-px rows and 5-px gaps, pitch 69, x 462..561 (the column's frame strokes at x 455,
+# 459, 563, 567 and outer rows 4 / 282 stay untouched). Before the unlock the vanilla three-row layout
+# (Reactor 7..92, SP1 101..186, SP2 195..280) is left alone. g <= 16 (including the unpatched exe's
+# zeroed g cell) is the native identity; above that every edge is scale_px (LAW 1).
+DW_SP3_COL_X0, DW_SP3_COL_X1 = 462, 561
+DW_SP3_ROWS = ((7, 71), (76, 140), (145, 209), (214, 278))   # reactor, sp1, sp2, sp3 (top, bottom)
+
+
+def dw_sp3_layout(g: int) -> dict:
+    """LAW - Design Workshop right column with the third special-ability slot unlocked.
+
+    Returns {'reactor','sp1','sp2','sp3'} as half-open device RECT tuples (l, t, r, b). The C++ mirror is
+    ability3::Layout in src/uimod/src/ability3_core.h (work/tests/ability3_selftest.cpp checks both)."""
+    if g <= NATIVE_G:
+        x0, x1 = DW_SP3_COL_X0, DW_SP3_COL_X1
+        rows = DW_SP3_ROWS
+    else:
+        x0, x1 = scale_px(DW_SP3_COL_X0, g), scale_px(DW_SP3_COL_X1, g)
+        rows = tuple((scale_px(t, g), scale_px(b, g)) for t, b in DW_SP3_ROWS)
+    names = ("reactor", "sp1", "sp2", "sp3")
+    return {name: (x0, t, x1, b) for name, (t, b) in zip(names, rows)}
+
+
 # ==== Type-2 (#listbox) popup ListBox layout SOURCES (fix 29) ====
 # Popup_calculate_dimensions 0x404B10 is the one writer of the popup list's layout sources on the list's Dialog part
 # D = popup + 0x21D0 + [[popup + 0x21D0] + 8]: stride [D+0x48] = 0x13 (@0x404CE8), gap [D+0x44] = 3 (@0x404D04),

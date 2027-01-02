@@ -2290,6 +2290,7 @@ extern int  g_tech_category_label[];                                  // addr: 0
 
 // ==== Design Workshop screen (DesignWin 0x71F2B0; window h = 600 - [0x7AF59C], 623x387 @(216,168) at 1024x768) ====
 extern struct DesignWindow DesignWin_g;                        // addr: 0x0071F2B0  thinker  global DesignWin object; size 0x145B8; vtbl 0x66B148
+extern void* DesignWin_vtbl;                                   // addr: 0x0066B148  observed  DesignWin vtable: +0x4C on_click 0x439960, +0x58 on_hover 0x439700
 extern void DesignWin_ctor(/*ecx*/ struct DesignWindow* self); // addr: 0x00434480  observed  fastcall; FlatButton[0x19] array ctor @0x4344CC; vtbls @0x43454C/0x434552/0x43455C
 extern void DesignWin_dtor(/*ecx*/ struct DesignWindow* self); // addr: 0x0043ECB0  observed  fastcall
 extern int  DesignWin_exec(/*ecx*/ struct DesignWindow* self, int faction, int unit); // addr: 0x0043E9A0  observed  thiscall RET 8; SEH prologue; 6 callers 0x417E05/0x417E47/0x4BAF47/0x583CC0/0x583F00/0x5848A7; calls DesignWin_build @0x43E9DF
@@ -2379,7 +2380,7 @@ extern float g_design_preview_angle_step;                                  // ad
 // field: DesignWin +0xCE8  int   tick_counter
 // field: DesignWin +0xCEC  struct FlatButton buttons[0x19]   stride 0xB4C, index == id; 9..0x16 presets, 0x17/0x18 arrows (parent MainWin)
 // field: DesignWin +0x12758 struct Spot slot_spots     cap 0x40
-// field: DesignWin +0x12764 struct Spot box_spots      cap 6
+// field: DesignWin +0x12764 struct Spot box_spots      cap 6 vanilla (uimod's SP3 layout rebuilds it with cap 7: idx/flag 0..6)
 // field: DesignWin +0x12770 float preview_angle
 // field: DesignWin +0x12774 struct Time timer          0x28 B
 // field: DesignWin +0x1279C struct Caviar caviar       0x14D0 B; shared by all part renders
@@ -2394,6 +2395,7 @@ extern float g_design_preview_angle_step;                                  // ad
 // field: DesignWin +0x14214 int cost_factor
 // field: DesignWin +0x14218 int abil_slot[2]
 // field: DesignWin +0x14220 char name[0x20]
+// field: DesignWin +0x14240 RECT sp3_rect (free scratch 0x14240..0x1426F; uimod third-ability-slot live rect)
 // field: DesignWin +0x14270 char labels[16][0x2D]   DESIGNLABELS
 // field: DesignWin +0x14540 struct Font font_body    hud 10 (lead 3) @0x43C2CD
 // field: DesignWin +0x14568 struct Font font_title   hud 12 bold (lead 5) @0x43C2EB
@@ -2828,6 +2830,13 @@ extern const char* get_name(int faction_id);                        // addr: 0x0
 extern const char* get_noun(int faction_id);                        // addr: 0x0050B930  thinker  cdecl; sets gender / plural defaults
 extern int  parse_says(int slot, const char* text, int gender, int plural); // addr: 0x00625EC0  thinker  cdecl
 extern int  has_tech(int tech_id, int faction_id);                  // addr: 0x005B9F20  thinker  cdecl
+extern int  ability_allowed(int idx, int chassis, int weapon, int armor); // addr: 0x00584B50  observed  cdecl; chassis/weapon/armor ability flag test (DesignWin_abil_validate/add/pick_ability)
+extern int  abil_idx_from_bit(unsigned bit);                        // addr: 0x00581170  observed  cdecl; index of the least-significant set bit (DesignWin_abil_add/validate)
+extern int  popcount32(unsigned flags);                             // addr: 0x0050BA30  observed  cdecl; number of set bits (DesignWin_abil_validate/add)
+extern int  g_two_ability_tech;                                     // addr: 0x00949780  observed  rule tech id for 2 special abilities (Neural Grafting; vanilla cap 2)
+extern struct AbilityDef AbilityTable[29];                          // addr: 0x009AB538  observed  29 entries stride 0x1C; +0 name char*, +0x4 desc char*, +0xC cost int, +0x14 flags uint32, +0x18 preq_tech int16
+extern int  g_faction_intrinsic_a[];                                // addr: 0x00946F60  observed  MFactions intrinsic-ability type table, stride 0x59C bytes per faction, 0x29 entries (0xF = intrinsic ability marker)
+extern int  g_faction_intrinsic_b[];                                // addr: 0x00946F80  observed  paired intrinsic-ability index table (same stride/index as 0x946F60; blocks an ability the faction already grants)
 extern int  net_tech(int faction_id, int tech_id, int from_faction, int a4); // addr: 0x005395F0  thinker  cdecl
 extern void faction_upkeep(int faction_id);                         // addr: 0x00527290  thinker  cdecl
 extern void treaty_off(int faction1, int faction2, uint32_t mask);  // addr: 0x0055B760  thinker  cdecl; both directions

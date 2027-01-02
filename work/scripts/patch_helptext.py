@@ -6,7 +6,11 @@ helpx.txt   -- the engine's REAL cloaking / submarine detection rules. The stock
                own sensor arrays inside its own territory, or when the stack holds more than one unit. Rewrites
                #ABILDESC2 (Cloaking Device), #ABILDESC6 (Deep Pressure Hull) and #ABILDESC1 (Deep Radar).
 conceptsx.txt -- the Waypoints concept (#CONCEPT16) gains a paragraph on setting waypoints with the Modern Control
-               Set (Ctrl+right click), whose right-click move has no drag to press SPACE during.
+               Set (Ctrl+right click), whose right-click move has no drag to press SPACE during. The Prototypes
+               concept (#CONCEPT23) gains the special-ability progression: one ability, two after Neural Grafting,
+               three after Biomachinery.
+TECHLONGS.TXT -- the Biomachinery tech description (#TECH51) gains a paragraph on the third special-ability slot
+               it unlocks for unit designs.
 
 Usage:  py patch_helptext.py            apply (idempotent)
         py patch_helptext.py --restore  take our text back out
@@ -15,7 +19,7 @@ The installer (install.py) calls patch_folder() on every install / update run an
 both cover the game folder AND Thinker's smac_mod copies (see FOLDERS). A file that is not the stock text is left
 alone and reported, never a failure.
 Byte-safe: reads/writes bytes, keeps the file's line ending, asserts each stock block before replacing it. Each file
-carries its own version marker as a ';' comment line at the very top (both parsers skip ';' lines).
+carries its own version marker as a ';' comment line at the very top (the text parsers skip ';' lines).
 
 Undo is the EXACT inverse of the patch, never a saved copy: unpatch_bytes() drops the marker line and puts each stock
 block back in place of the block that marker's revision wrote (REVISIONS), then proves it by patching the result again
@@ -31,8 +35,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 
 HELPX_MARK = b"; longevity-helptext v12"
 HELPX_OLD_MARKS = [b"; longevity-helptext v%d" % n for n in range(1, 12)]   # earlier revisions (see REVISIONS)
-CONCEPTS_MARK = b"; longevity-concepts v3"
-CONCEPTS_OLD_MARKS = [b"; longevity-concepts v1", b"; longevity-concepts v2"]
+CONCEPTS_MARK = b"; longevity-concepts v4"
+CONCEPTS_OLD_MARKS = [b"; longevity-concepts v1", b"; longevity-concepts v2", b"; longevity-concepts v3"]
+TECHLONGS_MARK = b"; longevity-techlongs v1"
+TECHLONGS_OLD_MARKS = []
 
 HELPX_STOCK = {
     b"#ABILDESC2": [
@@ -181,26 +187,76 @@ CONCEPTS_STOCK = {
         b"waypoints on its way to its final destination. You can also set waypoints while",
         b"giving a unit Patrol orders, in similar fashion.",
     ],
+    b"#CONCEPT23": [
+        b"You may use the Design Workshop screen to create new unit types.",
+        b"Whenever you create a unit using a $LINK<weapon=60005>, $LINK<armor=70007>,",
+        b"or $LINK<chassis=40006>",
+        b"type which you have never used before, you must {prototype} the",
+        b"unit.",
+        b"^",
+        b"A prototype unit requires an extra {+50% Minerals} to build, though",
+        b"it receives a bonus $LINK<+1 Morale=11> upgrade in compensation since",
+        b"experimental weapons are often given to crack, well-trained troops.",
+        b"^",
+        b"Once you have prototyped a new unit, you may build that unit in the",
+        b"future at no additional cost.",
+    ],
 }
 
+
+def _concepts_waypoints(tab: bytes) -> list:
+    return CONCEPTS_STOCK[b"#CONCEPT16"] + [
+        b"^",
+        b"With the {Modern Control Set} (" + tab + b"), instead place",
+        b"waypoints with {CTRL} + {right mouse button}.",
+    ]
+
+
 def _concepts_revision(tab: bytes) -> dict:
-    return {
-        b"#CONCEPT16": CONCEPTS_STOCK[b"#CONCEPT16"] + [
-            b"^",
-            b"With the {Modern Control Set} (" + tab + b"), instead place",
-            b"waypoints with {CTRL} + {right mouse button}.",
-        ],
-    }
+    return {b"#CONCEPT16": _concepts_waypoints(tab)}
 
 
-#: v3: the Preferences tab is "Longevity Preferences" (user 2026-11-17).
-CONCEPTS_NEW = _concepts_revision(b"Longevity Preferences")
+CONCEPTS_PROGRESSION = [
+    b"^",
+    b"A unit design can mount one special ability at first,",
+    b"two after {Neural Grafting}, and three after {Biomachinery}.",
+    b"Each extra ability has its normal cost and is chosen in the Design Workshop.",
+]
+
+#: v4: the Preferences tab is "Longevity Preferences" (user 2026-11-17) and the Prototypes concept gains the
+#: special-ability progression (one at first, two after Neural Grafting, three after Biomachinery).
+CONCEPTS_NEW = {
+    b"#CONCEPT16": _concepts_waypoints(b"Longevity Preferences"),
+    b"#CONCEPT23": CONCEPTS_STOCK[b"#CONCEPT23"] + CONCEPTS_PROGRESSION,
+}
 
 #: concepts v1 was a working-copy iteration, never committed or shipped (6054951 introduced the file at v2). v2 (shipped
-#: in 1.0.0) named the tab "Longevity Mod Preferences".
+#: in 1.0.0) named the tab "Longevity Mod Preferences"; v3 (shipped in 1.0.1+) named it "Longevity Preferences" and
+#: patched only #CONCEPT16, so its revision carries only that block.
 CONCEPTS_REVISIONS = {
     b"; longevity-concepts v2": _concepts_revision(b"Longevity Mod Preferences"),
+    b"; longevity-concepts v3": _concepts_revision(b"Longevity Preferences"),
     CONCEPTS_MARK: CONCEPTS_NEW,
+}
+
+TECHLONGS_STOCK = {
+    b"#TECH51": [
+        b"Early experiments in [Retroviral Engineering (C5)]",
+        b"and the [Mind\\Machine Interface (B6)] paved the way",
+        b"for true {Biomachinery}--the full integration of",
+        b"man and machine at the cellular level.",
+    ],
+}
+
+TECHLONGS_NEW = {
+    b"#TECH51": TECHLONGS_STOCK[b"#TECH51"] + [
+        b"With {Biomachinery}, unit designs can mount three special abilities.",
+        b"Each additional ability is chosen in the Design Workshop.",
+    ],
+}
+
+TECHLONGS_REVISIONS = {
+    TECHLONGS_MARK: TECHLONGS_NEW,
 }
 
 FILES = {
@@ -208,7 +264,11 @@ FILES = {
                       revisions=HELPX_REVISIONS),
     "conceptsx.txt": dict(mark=CONCEPTS_MARK, old_marks=CONCEPTS_OLD_MARKS, stock=CONCEPTS_STOCK, new=CONCEPTS_NEW,
                           revisions=CONCEPTS_REVISIONS),
+    "TECHLONGS.TXT": dict(mark=TECHLONGS_MARK, old_marks=TECHLONGS_OLD_MARKS, stock=TECHLONGS_STOCK,
+                          new=TECHLONGS_NEW, revisions=TECHLONGS_REVISIONS),
 }
+
+_FILES_BY_LOWER = {name.lower(): spec for name, spec in FILES.items()}
 
 
 def _newline(data: bytes) -> bytes:
@@ -220,15 +280,16 @@ def _block(tag: bytes, lines: list, nl: bytes) -> bytes:
 
 
 def _apply(data: bytes, stock: dict, new: dict, mark: bytes) -> bytes:
-    """The patch, for any revision: each stock block swapped for `new`'s, `mark` on top. AssertionError when a stock
-    block is not found exactly once."""
+    """The patch, for any revision: each stock block `new` names swapped for `new`'s, `mark` on top. AssertionError
+    when a stock block is not found exactly once. An older revision that patched only some of today's stock blocks
+    (conceptsx v2/v3) names only those; the others stay as they are."""
     nl = _newline(data)
     out = data
-    for tag, lines in stock.items():
-        old = _block(tag, lines, nl)
+    for tag, lines in new.items():
+        old = _block(tag, stock[tag], nl)
         if out.count(old) != 1:     # a raise, not an assert: PYTHONOPTIMIZE must not switch the check off
             raise AssertionError(f"stock block {tag!r} not found exactly once (foreign file?)")
-        out = out.replace(old, _block(tag, new[tag], nl))
+        out = out.replace(old, _block(tag, lines, nl))
     # the marker rides as a comment line at the very top (the parser skips ';' lines)
     return mark + nl + out
 
@@ -528,7 +589,7 @@ def restore_file_status(path: pathlib.Path, spec: dict) -> tuple:
 
 
 def spec_for(path: pathlib.Path):
-    return FILES.get(pathlib.Path(path).name.lower())
+    return _FILES_BY_LOWER.get(pathlib.Path(path).name.lower())
 
 
 def our_original(path: pathlib.Path, spec: dict = None):
@@ -564,13 +625,28 @@ def refused_status(path: pathlib.Path, spec: dict = None):
     return None
 
 
+def find_file(base: pathlib.Path, name: str):
+    """The file called `name` in `base`, matching the name case-insensitively (the stock tech prose file is
+    TECHLONGS.TXT); None when absent."""
+    path = base / name
+    if path.is_file():
+        return path
+    try:
+        for entry in base.iterdir():
+            if entry.name.lower() == name.lower() and entry.is_file():
+                return entry
+    except OSError:
+        pass
+    return None
+
+
 def _targets(game_dir: pathlib.Path):
     """Every (relative name, path, spec) present under the game folder, top level first."""
     for folder in FOLDERS:
         base = game_dir / folder if folder else game_dir
         for name, spec in FILES.items():
-            path = base / name
-            if path.is_file():
+            path = find_file(base, name)
+            if path is not None:
                 yield (f"{folder}\\{name}" if folder else name), path, spec
 
 

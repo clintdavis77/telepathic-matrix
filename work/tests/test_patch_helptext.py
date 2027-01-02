@@ -1,4 +1,5 @@
-"""patch_helptext.py: the Datalinks text patches (helpx.txt cloaking rules, conceptsx.txt Waypoints paragraph).
+"""patch_helptext.py: the Datalinks text patches (helpx.txt cloaking rules, conceptsx.txt Waypoints / Prototypes
+paragraphs, TECHLONGS.TXT Biomachinery tech prose).
 
 Pure checks on synthetic files (no game install needed) plus, when the game folder is present, the real live files
 (read only): every stock block must be found exactly once in the pristine file, the patched result must start with
@@ -81,6 +82,8 @@ TEXT_OF_MARK = {
     b"; longevity-helptext v12": "e16bd4ed66b4",
     b"; longevity-concepts v2": "89446025592c",
     b"; longevity-concepts v3": "6ca5b016e0ca",
+    b"; longevity-concepts v4": "d719eb73667c",
+    b"; longevity-techlongs v1": "001eebe8b0ac",
 }
 
 
@@ -113,20 +116,26 @@ LAYOUT_OF_MARK = {
     b"; longevity-helptext v12": "e9ee06787e37",
     b"; longevity-concepts v2": "c7540f483b4b",
     b"; longevity-concepts v3": "afa1b664a9d3",
+    b"; longevity-concepts v4": "fb41ad4734f3",
+    b"; longevity-techlongs v1": "567c7f9ecfc9",
 }
 
 
 @pytest.mark.parametrize("name", sorted(ph.FILES))
 def test_every_revision_on_record_is_the_text_it_wrote(name: str) -> None:
     """REVISIONS is what restore takes back out: the current text under the current marker, each older one under its
-    own (hash-pinned to git history), and nothing under a marker the file never carried."""
+    own (hash-pinned to git history), and nothing under a marker the file never carried. An older revision may name
+    only the stock blocks that version patched (conceptsx v2/v3 predate #CONCEPT23)."""
     spec = ph.FILES[name]
     assert spec["revisions"][spec["mark"]] is spec["new"]
+    assert list(spec["new"]) == list(spec["stock"]), f"{name}: current text must cover every stock tag"
     for mark, new in spec["revisions"].items():
         assert mark == spec["mark"] or mark in spec["old_marks"], f"{name}: {mark!r} is not one of our markers"
-        assert list(new) == list(spec["stock"]), f"{name} {mark!r}: blocks differ from the stock tags"
+        assert list(new) == [tag for tag in spec["stock"] if tag in new], \
+            f"{name} {mark!r}: blocks differ from the stock tags"
         assert TEXT_OF_MARK.get(mark) == _text_hash(new), f"{name} {mark!r}: not the text that revision wrote"
-        layout = hashlib.sha1(repr((sorted(spec["stock"].items()), list(new.items()))).encode()).hexdigest()[:12]
+        layout = hashlib.sha1(repr((sorted((tag, spec["stock"][tag]) for tag in new), list(new.items()))).encode()
+                              ).hexdigest()[:12]
         assert LAYOUT_OF_MARK.get(mark) == layout, f"{name} {mark!r}: not the layout that revision patched with"
 
 
@@ -350,7 +359,7 @@ def test_patch_never_writes_what_it_could_not_undo(tmp_path, monkeypatch) -> Non
 # ---------------------------------------------------------------- folders (what the installer calls)
 
 def _game_folder(tmp_path: pathlib.Path, smac_mod: bool = True, nl: bytes = b"\r\n") -> pathlib.Path:
-    """A fake game folder: both Datalinks files at the top level and, like a Thinker install, under smac_mod\\."""
+    """A fake game folder: every Datalinks file at the top level and, like a Thinker install, under smac_mod\\."""
     g = tmp_path / "game"
     folders = [g] + ([g / "smac_mod"] if smac_mod else [])
     for d in folders:
@@ -367,8 +376,9 @@ def _quiet(_: str) -> None:
 def test_patch_folder_patches_the_game_folder_and_thinkers_smac_mod_copies(tmp_path) -> None:
     g = _game_folder(tmp_path)
     res = ph.patch_folder(g, say=_quiet)
-    assert res == {"helpx.txt": ph.PATCHED, "conceptsx.txt": ph.PATCHED,
-                   "smac_mod\\helpx.txt": ph.PATCHED, "smac_mod\\conceptsx.txt": ph.PATCHED}
+    assert res == {"helpx.txt": ph.PATCHED, "conceptsx.txt": ph.PATCHED, "TECHLONGS.TXT": ph.PATCHED,
+                   "smac_mod\\helpx.txt": ph.PATCHED, "smac_mod\\conceptsx.txt": ph.PATCHED,
+                   "smac_mod\\TECHLONGS.TXT": ph.PATCHED}
     for d in (g, g / "smac_mod"):
         for name, spec in ph.FILES.items():
             assert (d / name).read_bytes() == ph.patch_bytes(_synthetic(spec, b"\r\n"), spec)
@@ -381,16 +391,35 @@ def test_patch_folder_patches_the_game_folder_and_thinkers_smac_mod_copies(tmp_p
 
 def test_patch_folder_without_smac_mod_patches_the_top_level_only(tmp_path) -> None:
     g = _game_folder(tmp_path, smac_mod=False)
-    assert set(ph.patch_folder(g, say=_quiet)) == {"helpx.txt", "conceptsx.txt"}
+    assert set(ph.patch_folder(g, say=_quiet)) == {"helpx.txt", "conceptsx.txt", "TECHLONGS.TXT"}
 
 
 def test_patch_folder_skips_a_missing_file_and_an_empty_folder(tmp_path) -> None:
     g = _game_folder(tmp_path, smac_mod=False)
     (g / "conceptsx.txt").unlink()
-    assert ph.patch_folder(g, say=_quiet) == {"helpx.txt": ph.PATCHED}
+    assert ph.patch_folder(g, say=_quiet) == {"helpx.txt": ph.PATCHED, "TECHLONGS.TXT": ph.PATCHED}
     empty = tmp_path / "empty"
     empty.mkdir()
     assert ph.patch_folder(empty, say=_quiet) == {}
+
+
+@pytest.mark.parametrize("filename", ["TECHLONGS.TXT", "techlongs.txt", "TechLongs.Txt"])
+def test_techlongs_is_found_by_name_regardless_of_case(tmp_path, filename: str) -> None:
+    """The stock tech prose file is TECHLONGS.TXT; matching it case-insensitively still patches, reports current on
+    a second run, and restores exactly."""
+    spec = ph.FILES["TECHLONGS.TXT"]
+    g = tmp_path / "g"
+    g.mkdir()
+    p = g / filename
+    pristine = _synthetic(spec, b"\r\n")
+    p.write_bytes(pristine)
+    assert ph.spec_for(p) is spec
+    assert ph.patch_folder(g, say=_quiet) == {"TECHLONGS.TXT": ph.PATCHED}
+    assert p.read_bytes() == ph.patch_bytes(pristine, spec)
+    assert ph.patch_folder(g, say=_quiet) == {"TECHLONGS.TXT": ph.CURRENT}
+    assert ph.restore_folder(g, say=_quiet) == {"TECHLONGS.TXT": ph.RESTORED}
+    assert p.read_bytes() == pristine
+    assert ph.restore_folder(g, say=_quiet) == {"TECHLONGS.TXT": ph.UNPATCHED}
 
 
 def test_a_foreign_file_is_left_alone_and_reported_not_raised(tmp_path) -> None:
@@ -401,6 +430,7 @@ def test_a_foreign_file_is_left_alone_and_reported_not_raised(tmp_path) -> None:
     lines = []
     res = ph.patch_folder(g, say=lines.append)
     assert res["helpx.txt"] == ph.FOREIGN and res["conceptsx.txt"] == ph.PATCHED
+    assert res["TECHLONGS.TXT"] == ph.PATCHED
     assert (g / "helpx.txt").read_bytes() == foreign
     assert not ph.backup_of(g / "helpx.txt").exists(), "no backup of a file we did not touch"
     assert any("left alone" in ln for ln in lines)
@@ -426,7 +456,7 @@ def test_restore_folder_puts_the_originals_back(tmp_path) -> None:
     pristine = {p: p.read_bytes() for p in g.rglob("*.txt")}
     ph.patch_folder(g, say=_quiet)
     res = ph.restore_folder(g, say=_quiet)
-    assert set(res.values()) == {ph.RESTORED} and len(res) == 4
+    assert set(res.values()) == {ph.RESTORED} and len(res) == 2 * len(ph.FILES)
     assert {p: p.read_bytes() for p in g.rglob("*.txt")} == pristine
     assert not list(g.rglob("*.longevity.bak"))
     # a second restore finds nothing of ours
@@ -448,8 +478,8 @@ def test_restore_folder_quiet_statuses_are_not_said(tmp_path) -> None:
     (g / "conceptsx.txt").write_bytes(_synthetic(ph.FILES["conceptsx.txt"], b"\r\n"))
     lines = []
     assert ph.restore_folder(g, say=lines.append, quiet=(ph.UNPATCHED,)) == \
-        {"helpx.txt": ph.RESTORED, "conceptsx.txt": ph.UNPATCHED}
-    assert len(lines) == 1 and lines[0].startswith("restored ")
+        {"helpx.txt": ph.RESTORED, "conceptsx.txt": ph.UNPATCHED, "TECHLONGS.TXT": ph.RESTORED}
+    assert len(lines) == 2 and all(ln.startswith("restored ") for ln in lines)
 
 
 # ---------------------------------------------------------------- whatever happened to the file in between
@@ -500,7 +530,7 @@ def test_an_existing_install_loses_its_backup_on_the_next_run(tmp_path) -> None:
     for name, spec in ph.FILES.items():
         ph.backup_of(g / name).write_bytes(_synthetic(spec, b"\r\n"))
     assert set(ph.patch_folder(g, check=True, say=_quiet).values()) == {ph.CURRENT}
-    assert len(list(g.glob("*.longevity.bak"))) == 2
+    assert len(list(g.glob("*.longevity.bak"))) == len(ph.FILES)
     assert set(ph.patch_folder(g, say=_quiet).values()) == {ph.CURRENT}
     assert not list(g.glob("*.longevity.bak"))
 
@@ -657,7 +687,10 @@ def test_the_thinker_release_copies_patch_cleanly(release) -> None:
     if not folder.is_dir():
         pytest.skip(f"the extracted Thinker {release} release is not at {folder.parent}")
     for name, spec in ph.FILES.items():
-        data = (folder / name).read_bytes()
+        path = ph.find_file(folder, name)
+        if path is None:        # Thinker ships only the files it modifies
+            continue
+        data = path.read_bytes()
         if ph.marker_of(data, spec) is not None:
             data = ph.unpatch_bytes(data, spec)
         # the stock text reads as stock, never as "ours, edited" (Thinker continues entries the way ours does)
@@ -671,9 +704,10 @@ def test_the_thinker_release_copies_patch_cleanly(release) -> None:
 def test_game_file(name: str) -> None:
     """Against the install, read only: a patched live file inverts exactly; the pristine text patches cleanly."""
     game = config.game_dir(required=False)
-    if game is None or not (game / name).exists():
+    path = ph.find_file(game, name) if game is not None else None
+    if path is None:
         pytest.skip(f"{name} not found in the game folder")
-    live = (game / name).read_bytes()
+    live = path.read_bytes()
     spec = ph.FILES[name]
     if ph.marker_of(live, spec) == spec["mark"]:
         pristine = ph.unpatch_bytes(live, spec)

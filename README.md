@@ -21,7 +21,11 @@ Everything in Longevity Vaccine, including:
 - **Self-updater** (optional)
 - **Multiplayer supported**
 
-Telepathic Matrix adds its own changes on top of those; see this repository's [releases](../../releases) and commit history for what is included.
+## Telepathic Matrix changes
+
+These are the changes Telepathic Matrix adds on top of Longevity Vaccine:
+
+- **Third special-ability slot after Biomachinery.** Once you discover Biomachinery, the Design Workshop offers a third special-ability slot for your unit designs. The right column compacts to fit SP3, and the extra ability uses the normal ability cost rules. AI factions remain limited to two abilities.
 
 See the [Longevity Vaccine changelog](work/CHANGELOG.md) for the upstream changes.
 

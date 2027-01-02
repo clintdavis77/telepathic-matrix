@@ -93,6 +93,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="src\aivis.cpp" />
+    <ClCompile Include="src\ability3.cpp" />
     <ClCompile Include="src\caption.cpp" />
     <ClCompile Include="src\dllmain.cpp" />
     <ClCompile Include="src\dragdelay.cpp" />
@@ -146,6 +147,8 @@
     <ClInclude Include="src\moviepace.h" />
     <ClInclude Include="src\update_core.h" />
     <ClInclude Include="src\leaderfree_core.h" />
+    <ClInclude Include="src\ability3.h" />
+    <ClInclude Include="src\ability3_core.h" />
     <ClInclude Include="src\coastclip.h" />
     <ClInclude Include="src\coastclip_core.h" />
     <ClInclude Include="src\pslabel_core.h" />

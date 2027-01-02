@@ -4361,3 +4361,29 @@ def test_scaling_rw_sat_tabs():
             s3, s2 = SL.scale_px(3, g), SL.scale_px(2, g)
             assert l0 - cl == (cl + cw) - r1 == s3 and r0 - l1 == s2 and (r1 - r0) - (l1 - l0) in (0, 1)
 
+
+# ---- Design Workshop third special-ability slot (Biomachinery, TECH51) -------------------------------
+def test_scaling_dw_sp3_layout_is_the_approved_compact_column():
+    """The approved four-row right column after Biomachinery: native half-open rects, 64-px rows, 5-px gaps,
+    pitch 69, x 462..561; identity at g <= 16 (the unpatched exe's zeroed g cell included) and scale_px above."""
+    from scaling_laws import dw_sp3_layout, scale_px
+    native = {
+        "reactor": (462, 7, 561, 71),
+        "sp1": (462, 76, 561, 140),
+        "sp2": (462, 145, 561, 209),
+        "sp3": (462, 214, 561, 278),
+    }
+    for g in (0, 1, 16):
+        assert dw_sp3_layout(g) == native
+    assert [native[n][1] for n in ("reactor", "sp1", "sp2", "sp3")] == [7, 76, 145, 214]
+    assert [native[n][3] - native[n][1] for n in ("reactor", "sp1", "sp2", "sp3")] == [64] * 4
+    assert [native[n][1] - native[p][3] for p, n in zip(("reactor", "sp1", "sp2"), ("sp1", "sp2", "sp3"))] == [5] * 3
+    for g in range(17, 41):
+        got = dw_sp3_layout(g)
+        for name, r in native.items():
+            assert got[name] == tuple(scale_px(v, g) for v in r), (g, name, got[name])
+        rows = [got[n] for n in ("reactor", "sp1", "sp2", "sp3")]
+        assert all(rows[i][3] < rows[i + 1][1] for i in range(3))      # no overlap after independent rounding
+        assert rows[0][0] == rows[1][0] == rows[2][0] == rows[3][0]
+        assert rows[0][2] == rows[1][2] == rows[2][2] == rows[3][2]
+        assert rows[3][3] <= scale_px(282, g)                         # stays above the outer frame row

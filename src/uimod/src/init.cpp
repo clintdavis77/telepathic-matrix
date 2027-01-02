@@ -43,6 +43,7 @@
 #include "blinkfix.h"
 #include "coastclip.h"
 #include "rowarrowfix.h"
+#include "ability3.h"
 #include "cursorscale.h"
 #include "hudmovesfix.h"
 #include "thinkercompat.h"
@@ -486,6 +487,11 @@ extern "C" void __stdcall Init(HMODULE self)
     // Base-game bug: the base screen's unit-row scroll arrows stayed up over the screen that replaced it (a stray
     // arrow over the Design Workshop's unit row when opened from a base). Both exes. See rowarrowfix.cpp.
     InstallRowArrowFix();
+
+    // Design Workshop: a third special-ability slot for the human player after Biomachinery (TECH51); AI/Thinker
+    // design generation untouched. Byte-checked detours + vtable swap, cave-free, both exes; strict no-op without
+    // Biomachinery. See ability3.cpp.
+    InstallAbility3();
 
     // The engine map cursors (go-to, patrol, airdrop, ...) at vanilla x g/16. Patched exe only. See cursorscale.cpp.
     InstallCursorScale();

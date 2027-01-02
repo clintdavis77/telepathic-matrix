@@ -2,6 +2,9 @@
 
 ## 1.0.4
 
+### Unit design
+- After discovering Biomachinery, the Design Workshop offers a third special-ability slot for your unit designs; AI factions remain limited to two.
+
 ### Thinker Mod
 - Longevity Vaccine now supports Thinker Mod 5.6.2. Updating Longevity Vaccine will offer to update your Thinker version. If you would like to install Thinker but don't have it yet, run the Longevity Vaccine installer by hand. The Long Range Fire and Artillery Duel fixes keep working under it. Credit to matikij.
 

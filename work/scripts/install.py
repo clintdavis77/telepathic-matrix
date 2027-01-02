@@ -1517,8 +1517,9 @@ def patch_companions(game_dir: Path, spec, force: bool) -> dict:
 #: thinker_flow (thinker-updater-design.md); the game's own startup dialog is uimod thinkerversion.cpp.
 
 
-#: The Datalinks text: helpx.txt's cloaking / submarine detection rules and conceptsx.txt's Waypoints paragraph
-#: (scripts/patch_helptext.py, shipped in the base payload). Applied on every install and update run, to the game
+#: The Datalinks text: helpx.txt's cloaking / submarine detection rules, conceptsx.txt's Waypoints and Prototypes
+#: paragraphs, and TECHLONGS.TXT's Biomachinery ability-slot prose (scripts/patch_helptext.py, shipped in the base
+#: payload). Applied on every install and update run, to the game
 #: folder and to Thinker's smac_mod\ copies when present; undone by --uninstall. Documentation only: a file that is
 #: not the stock text (another mod's, a translation) is left alone and said so, and a missing file is skipped --
 #: never a reason to fail an install that works.
@@ -1537,7 +1538,7 @@ def patch_datalinks_text(game_dir: Path) -> dict:
         ix.warn(f"  WARNING: could not update the Datalinks text ({e}); Longevity Vaccine works without it.")
         return {}
     if not res:
-        ix.say("  no helpx.txt / conceptsx.txt in the game folder: skipped")
+        ix.say("  no helpx.txt / conceptsx.txt / TECHLONGS.TXT in the game folder: skipped")
     return res
 
 
@@ -5923,8 +5924,12 @@ def uninstall_targets(game_dir: Path, names: list, ours: set, thinker_too: bool 
     try:
         import patch_helptext as ph
         for folder in ph.FOLDERS:
+            base = game_dir / folder if folder else game_dir
             for name, spec in ph.FILES.items():
-                for p, mode in ph.restore_plan((game_dir / folder / name) if folder else (game_dir / name), spec):
+                path = ph.find_file(base, name)
+                if path is None:
+                    continue
+                for p, mode in ph.restore_plan(path, spec):
                     add(p, mode)
     except Exception:  # noqa: BLE001 - a mistrimmed payload: restore_datalinks_text says so itself
         pass

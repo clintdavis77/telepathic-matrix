@@ -790,6 +790,12 @@ def test_a_failed_copy_is_one_readable_line():
     assert inst.copy_error_summary(OSError("disk full")) == "disk full"
 
 
+def test_patch_datalinks_text_names_every_file_when_none_is_present(tmp_path, capsys):
+    assert inst.patch_datalinks_text(tmp_path) == {}
+    out = capsys.readouterr().out
+    assert "no helpx.txt / conceptsx.txt / TECHLONGS.TXT in the game folder: skipped" in out
+
+
 def test_the_datalinks_summary_note_names_a_reason_for_every_left_alone_status():
     """Every status patch_helptext can leave a file in gets a worded reason under the summary row, never the raw
     status name -- and the marker-less one never claims the mod patched the file (audit round 7)."""

@@ -473,6 +473,20 @@ def test_a_marked_help_file_is_listed_only_when_its_restore_would_write_it(g):
     assert "helpx.txt" not in _targets(g)
 
 
+@pytest.mark.parametrize("folder", ["", "smac_mod"])
+def test_a_mixed_case_techlongs_file_is_listed_for_restore(g, folder):
+    """TECHLONGS.TXT is matched case-insensitively, so the uninstall check lists the file on disk for restore."""
+    base = g / folder if folder else g
+    base.mkdir(parents=True, exist_ok=True)
+    spec = ph.FILES["TECHLONGS.TXT"]
+    p = base / "TechLongs.Txt"
+    p.write_bytes(ph.patch_bytes(_synthetic(spec), spec))
+    plan = inst.uninstall_targets(g, list(inst._exe_names()), set())
+    assert len(plan) == 1, plan
+    path, mode = plan[0]
+    assert path.samefile(p) and mode == "overwrite+read", plan
+
+
 def test_nothing_is_listed_for_a_folder_the_mod_never_touched(g):
     """Nothing of ours: nothing to probe, so nothing another program holds can refuse it (an exe alone, without a
     .bak, is not even read)."""

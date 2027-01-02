@@ -85,6 +85,13 @@ JUDGED = {
 
 # Every ungated writer call, per file: {first literal (or <argument>): count}. Comments name what each file keeps.
 KEPT = {
+    # the install line and its failures
+    "ability3.cpp": {
+        '[uimod] ability3: a write failed -> third special-ability sl': 1,
+        '[uimod] ability3: could not prepare a patch -> third special': 1,
+        '[uimod] ability3: installed (third special-ability slot afte': 1,
+        '[uimod] ability3: unexpected bytes at a Design Workshop site': 1,
+    },
     # failures, stand-downs, the group summaries, the two mask lines and the AiVisDebug tracers (g_debug: DebugLog
     # and AiVisDebug) (<s>); the stats writer (<line>) runs only with g_curTurn set, i.e. DebugLog=1
     "aivis.cpp": {
